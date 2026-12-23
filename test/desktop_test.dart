@@ -92,4 +92,70 @@ void main() {
     await w.disable();
     expect(list, isEmpty);
   });
+
+  test('Windows: a refused registry is an error, not a silent no', () async {
+    final OpenOnWakeBackend w = WindowsOpenOnWake(
+      program: r'C:\Board\board.exe',
+      run: (String p, List<String> a) async =>
+          ProcessResult(1, 5, '', 'Access is denied.'),
+    );
+    await w.describe('', '', '');
+    await expectLater(
+      w.enable('', '', ''),
+      throwsA(
+        isA<ProcessException>().having(
+          (ProcessException e) => e.message,
+          'message',
+          'Access is denied.',
+        ),
+      ),
+    );
+  });
+
+  test('Linux without a home folder cannot do it, and says so', () async {
+    final LinuxOpenOnWake l = LinuxOpenOnWake(environment: <String, String>{});
+    expect(await l.enable('', '', ''), isFalse);
+    expect((await l.status()).supported, isFalse);
+    expect(await l.requestPermission(), isFalse);
+    await l.describe('', '', '');
+    await l.disable();
+  });
+
+  test('Flutter registers it', () {
+    final OpenOnWakeBackend before = OpenOnWakeBackend.instance;
+    addTearDown(() => OpenOnWakeBackend.instance = before);
+    LinuxOpenOnWake.registerWith();
+    expect(OpenOnWakeBackend.instance, isA<LinuxOpenOnWake>());
+    WindowsOpenOnWake.registerWith();
+    expect(OpenOnWakeBackend.instance, isA<WindowsOpenOnWake>());
+  });
+
+  test('the real registry: on, off, and nothing left', testOn: 'windows',
+      () async {
+    final WindowsOpenOnWake w = WindowsOpenOnWake(
+      program: r'C:\open on wake test\open_on_wake_test.exe',
+    );
+    addTearDown(w.disable);
+    expect((await w.status()).enabled, isFalse);
+    expect(await w.enable('', '', ''), isTrue);
+    expect((await w.status()).ready, isTrue);
+    await w.disable();
+    expect((await w.status()).enabled, isFalse);
+  });
+
+  test('a real desktop reads the file it wrote', testOn: 'linux', () async {
+    final Directory config = Directory.systemTemp.createTempSync('wake');
+    addTearDown(() => config.deleteSync(recursive: true));
+    await LinuxOpenOnWake(
+      environment: <String, String>{'XDG_CONFIG_HOME': config.path},
+      program: r'/opt/my $app/100% "board"',
+    ).enable('Board', 'Opens by itself', '');
+    final ProcessResult r = await Process.run('desktop-file-validate', <String>[
+      config.listSync(recursive: true).whereType<File>().single.path,
+    ]);
+    expect(r.exitCode, 0, reason: '${r.stdout}');
+  },
+      skip: Platform.environment['CI'] == null
+          ? 'needs desktop-file-utils'
+          : null);
 }

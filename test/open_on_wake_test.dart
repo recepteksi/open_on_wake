@@ -98,4 +98,12 @@ void main() {
     expect(await HomeMode.available(), isFalse);
     expect(calls, isEmpty);
   });
+
+  test('the status reads well in a log', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(
+      '${await OpenOnWake.status()}',
+      'OpenOnWakeStatus(supported: true, enabled: true, allowed: false)',
+    );
+  });
 }

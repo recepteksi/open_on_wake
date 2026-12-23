@@ -48,7 +48,8 @@ class WatchService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun goForeground(): Boolean = try {
+    // Refused in this moment: see AutoOpen.watch.
+    private fun goForeground(): Boolean = attempt("listening for the screen", false) {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(
@@ -76,8 +77,6 @@ class WatchService : Service() {
             startForeground(ID, n)
         }
         true
-    } catch (_: Exception) {
-        false // Refused in this moment; see AutoOpen.watch.
     }
 
     private companion object {

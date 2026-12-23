@@ -84,10 +84,11 @@ class OpenOnWakePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activit
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, mine),
         )) {
-            try {
+            val opened = attempt("nothing opens $page", false) {
                 a.startActivity(page)
-                return true
-            } catch (_: Exception) {}
+                true
+            }
+            if (opened) return true
         }
         return false
     }

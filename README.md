@@ -66,9 +66,10 @@ These are read natively, because after an update Android starts the app's receiv
 - Every time the screen comes on the app opens, so it is not for phones in daily use.
 
 ## Tested
-Android 7 to 17 on emulators (TV and TV-like): opening after standby, and unit tests on Android 7, 11, 14 and 15.
-macOS by running the example. Windows and Linux only with stand-ins for the system, not yet on real
-machines. Not yet on a real TV by this package; it is new, please report what you see.
+Every push runs all tests on Linux, Windows, macOS, a browser and Android 7 to 16, and fails when a line of
+Dart, Kotlin or Swift was not run. (Browser code cannot be measured; it has a test for each way through it.)
+Also by hand: TV emulators with Android 7 to 17 (opening after standby) and macOS. In the tests a Mac's login items are
+a stand-in. Not yet on a real TV by this package; it is new, please report what you see.
 
 ## Example
 [`example/`](example) is a small app to run and copy from.

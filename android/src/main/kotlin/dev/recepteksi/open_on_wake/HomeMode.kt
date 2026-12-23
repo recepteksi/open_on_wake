@@ -44,10 +44,8 @@ internal object HomeMode {
 
     private fun choose(a: Activity, title: String) = start(a, Intent.createChooser(home, title))
 
-    private fun start(a: Activity, i: Intent): Boolean = try {
+    private fun start(a: Activity, i: Intent): Boolean = attempt("nothing opens $i", false) {
         a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
-    } catch (_: Exception) {
-        false
     }
 }

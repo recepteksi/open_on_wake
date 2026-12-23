@@ -1,6 +1,6 @@
 name: open_on_wake
 description: Open your app by itself when the device is switched on. Android TVs and boxes (from standby too), macOS, Windows and Linux. For signage, boards and kiosks.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/recepteksi/open_on_wake
 issue_tracker: https://github.com/recepteksi/open_on_wake/issues
 topics:

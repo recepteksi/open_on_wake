@@ -49,11 +49,9 @@ internal object OpenSettings {
     private fun split(flag: String): Pair<String, String>? =
         flag.trim().split("/").takeIf { it.size == 2 }?.let { it[0] to it[1] }
 
-    private fun meta(c: Context, name: String): String? = try {
+    private fun meta(c: Context, name: String): String? = attempt("the manifest", null) {
         c.packageManager.getApplicationInfo(c.packageName, PackageManager.GET_META_DATA)
             .metaData?.getString(META + name)
-    } catch (_: PackageManager.NameNotFoundException) {
-        null
     }
 
     /** A phone firmware may declare leanback too; a touchscreen tells them apart. */

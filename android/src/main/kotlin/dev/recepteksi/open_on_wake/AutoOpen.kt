@@ -53,12 +53,11 @@ internal object AutoOpen {
     /** Starts listening for the screen; the service carries on by itself. */
     fun watch(c: Context) {
         if (!enabled(c)) return
-        try {
+        // Not allowed right now: the next start of the device or the app tries again.
+        attempt("starting to listen", Unit) {
             val i = Intent(c, WatchService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(i)
             else c.startService(i)
-        } catch (_: Exception) {
-            // Not allowed right now; the next start of the device or the app tries again.
         }
     }
 
@@ -73,18 +72,15 @@ internal object AutoOpen {
         val anchor = addAnchor(app)
         for (delay in DELAYS_MS) {
             main.postDelayed({
-                try {
-                    app.startActivity(i)
-                } catch (_: Exception) {
-                    // Refused in the background: the permission is missing.
-                }
+                // Refused in the background when the permission is missing.
+                attempt("opening the app", Unit) { app.startActivity(i) }
             }, delay)
         }
         if (anchor != null) {
             main.postDelayed({
-                try {
+                attempt("removing the anchor", Unit) {
                     app.getSystemService(WindowManager::class.java).removeView(anchor)
-                } catch (_: Exception) {}
+                }
             }, DELAYS_MS.last() + ANCHOR_MS)
         }
     }
@@ -92,7 +88,7 @@ internal object AutoOpen {
     /** Android 15+ honours the permission only while the app has a window: one clear pixel. */
     private fun addAnchor(c: Context): View? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !Settings.canDrawOverlays(c)) return null
-        return try {
+        return attempt("adding the anchor", null) {
             View(c).also {
                 c.getSystemService(WindowManager::class.java).addView(
                     it,
@@ -105,8 +101,6 @@ internal object AutoOpen {
                     ).apply { gravity = Gravity.TOP or Gravity.START },
                 )
             }
-        } catch (_: Exception) {
-            null
         }
     }
 }
