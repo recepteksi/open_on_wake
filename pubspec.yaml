@@ -1,0 +1,47 @@
+name: open_on_wake
+description: Open your app by itself when the device is switched on. Android TVs and boxes (from standby too), macOS, Windows and Linux. For signage, boards and kiosks.
+version: 0.1.0
+repository: https://github.com/recepteksi/open_on_wake
+publish_to: none # not on pub.dev yet
+topics:
+  - autostart
+  - boot
+  - kiosk
+  - signage
+  - android-tv
+
+environment:
+  sdk: ^3.6.0
+  flutter: '>=3.27.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.recepteksi.open_on_wake
+        pluginClass: OpenOnWakePlugin
+      ios:
+        dartPluginClass: NoOpenOnWake
+        dartFileName: src/no_open_on_wake.dart
+      linux:
+        dartPluginClass: LinuxOpenOnWake
+        dartFileName: src/linux_open_on_wake.dart
+      macos:
+        pluginClass: OpenOnWakePlugin
+      web:
+        pluginClass: NoOpenOnWake
+        fileName: src/no_open_on_wake.dart
+      windows:
+        dartPluginClass: WindowsOpenOnWake
+        dartFileName: src/windows_open_on_wake.dart
