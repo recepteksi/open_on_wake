@@ -1,5 +1,7 @@
 package dev.recepteksi.open_on_wake
 
+import android.content.IntentFilter
+import android.content.ComponentName
 import android.app.Activity
 import android.app.Application
 import android.app.NotificationManager
@@ -28,7 +30,7 @@ import java.util.concurrent.TimeUnit
 
 /** The answers Dart gets, and a system that refuses. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [24, 28, 30, 34, 35, 36], application = Application::class)
+@Config(sdk = [24, 26, 27, 28, 29, 30, 31, 33, 34, 35, 36], application = Application::class)
 class OpenOnWakePluginTest {
     private val app: Application get() = RuntimeEnvironment.getApplication()
     private val plugin = OpenOnWakePlugin()
@@ -188,5 +190,25 @@ class OpenOnWakePluginTest {
         pass(1_000)
         assertNull(opened())
         assertNull(shadowOf(app).nextStartedService)
+    }
+
+    @Test
+    fun `Dart switches the home mode on and off`() {
+        attach()
+        val alias = ComponentName(app, "x.HomeAlias")
+        shadowOf(app.packageManager).run {
+            addActivityIfNotPresent(alias)
+            addIntentFilterForActivity(
+                alias,
+                IntentFilter(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_HOME)
+                    addCategory(Intent.CATEGORY_DEFAULT)
+                },
+            )
+        }
+        for (on in listOf(true, false)) {
+            assertEquals(true, dart.call("setHomeMode", mapOf("on" to on, "chooser" to "Home")))
+            assertEquals(mapOf("available" to true, "on" to on), dart.call("homeMode"))
+        }
     }
 }
