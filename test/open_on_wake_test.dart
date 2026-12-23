@@ -90,7 +90,8 @@ void main() {
     addTearDown(() => OpenOnWakeBackend.instance = before);
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     NoOpenOnWake.registerWith();
-    expect((await OpenOnWake.status()).supported, isFalse);
+    final OpenOnWakeStatus s = await OpenOnWake.status();
+    expect((s.supported, s.enabled, s.allowed), (false, false, false));
     expect(await OpenOnWake.enable(text: 'a'), isFalse);
     expect(await OpenOnWake.requestPermission(), isFalse);
     await OpenOnWake.describe(text: 'a');
@@ -105,5 +106,40 @@ void main() {
       '${await OpenOnWake.status()}',
       'OpenOnWakeStatus(supported: true, enabled: true, allowed: false)',
     );
+  });
+
+  test('without an answer it is off, and nothing opened', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) async => null);
+    final OpenOnWakeStatus s = await OpenOnWake.status();
+    expect((s.supported, s.enabled, s.allowed), (true, false, false));
+    expect(await OpenOnWake.requestPermission(), isFalse);
+    expect(await HomeMode.available(), isFalse);
+    expect(await HomeMode.set(enabled: true), isFalse);
+    expect(await HomeMode.leave(), isFalse);
+  });
+
+  test('on is only said when the system did not say no', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    for (final (Object? said, bool on) in <(Object?, bool)>[
+      (null, true),
+      (true, true),
+      (false, false),
+    ]) {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (_) async => said);
+      expect(await OpenOnWake.enable(text: 'b'), on, reason: '$said');
+    }
+  });
+
+  test('a system that fails says so to the app', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            channel, (_) async => throw PlatformException(code: 'no'));
+    await expectLater(
+        OpenOnWake.enable(text: 'b'), throwsA(isA<PlatformException>()));
+    await expectLater(OpenOnWake.disable(), throwsA(isA<PlatformException>()));
   });
 }

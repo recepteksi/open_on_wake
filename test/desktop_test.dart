@@ -19,7 +19,7 @@ void main() {
     expect((await l.status()).enabled, isFalse);
     await l.describe('', 'x', '');
     expect((await l.status()).enabled, isFalse, reason: 'only words');
-    await l.enable('My board', 'Opens\nby itself', '');
+    expect(await l.enable('My board', 'Opens\nby itself', ''), isTrue);
     final File f = File('${home.path}/.config/autostart/board.desktop');
     final List<String> lines = f.readAsLinesSync();
     expect(lines, contains(r'Exec="/opt/my \\$app/board"'));
@@ -158,4 +158,31 @@ void main() {
       skip: Platform.environment['CI'] == null
           ? 'needs desktop-file-utils'
           : null);
+
+  test('Windows: named after the program, however its ending is written',
+      () async {
+    final List<String> asked = <String>[];
+    final WindowsOpenOnWake w = WindowsOpenOnWake(
+      program: r'C:\Board\Board.EXE',
+      run: (String p, List<String> a) async {
+        asked.add(a[a.indexOf('/v') + 1]);
+        return ProcessResult(1, 0, '', '');
+      },
+    );
+    expect(await w.enable('', '', ''), isTrue);
+    expect(asked.toSet(), <String>{'Board'});
+  });
+
+  test('Windows: off is only said when it is done', () async {
+    bool done = false;
+    await WindowsOpenOnWake(
+      program: r'C:\Board\board.exe',
+      run: (String p, List<String> a) async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        done = a.first == 'delete';
+        return ProcessResult(1, 0, '', '');
+      },
+    ).disable();
+    expect(done, isTrue);
+  });
 }
