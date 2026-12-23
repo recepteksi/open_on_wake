@@ -4,10 +4,8 @@ Opens your app by itself when the device is switched on. The user can still leav
 no kiosk lock.
 
 ## Install
-```yaml
-dependencies:
-  open_on_wake:
-    git: https://github.com/recepteksi/open_on_wake.git
+```sh
+flutter pub add open_on_wake
 ```
 ```dart
 import 'package:open_on_wake/open_on_wake.dart';
@@ -58,12 +56,6 @@ These are read natively, because after an update Android starts the app's receiv
 </activity-alias>
 ```
 
-## Platforms
-**Android only** (7 and later). Elsewhere every call does nothing and `status().supported` is false.
-- iOS and the web: no app or page may open itself.
-- macOS, Windows, Linux: use [`launch_at_startup`](https://pub.dev/packages/launch_at_startup) to
-  start at login; after standby an app is still where it was.
-
 ## Know before use
 - A foreground service listens for the screen, so Android shows a quiet notification. It has no timer
   and no polling.
@@ -72,6 +64,11 @@ These are read natively, because after an update Android starts the app's receiv
 - Google Play asks you to explain the *special use* foreground service.
 - Firmware with its own "auto start" list may block it until the user allows the app there.
 - Every time the screen comes on the app opens, so it is not for phones in daily use.
+
+## Tested
+Android 7 to 17 on emulators (TV and TV-like): opening after standby, and unit tests on Android 7, 11, 14 and 15.
+macOS by running the example. Windows and Linux only with stand-ins for the system, not yet on real
+machines. Not yet on a real TV by this package; it is new, please report what you see.
 
 ## Example
 [`example/`](example) is a small app to run and copy from.
